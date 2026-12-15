@@ -1,0 +1,16 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+app/build/
+
+# Paths that only make sense on one computer
+local.properties
+
+# Editor and assistant files
+.idea/
+*.iml
+.vscode/
+.claude/
+CLAUDE.md
+.mcp.json
