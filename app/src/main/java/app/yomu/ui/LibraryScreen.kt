@@ -125,12 +125,14 @@ fun SettingsScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
         }
 
         SettingTitle("Sites")
-        Text("Turn off the ones you do not use to keep the site menu short.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(6.dp))
-        FlowRow(horizontalArrangement = gap) {
-            vm.sources.forEach { s ->
-                val hidden = store.isSourceHidden(s.id)
-                FilterChip(selected = !hidden, onClick = { store.setSourceHidden(s.id, !hidden) }, label = { Text(s.name) })
+        Text("Turn off the ones you do not use to keep the site list short. You can also do this from the site list itself with Edit.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        vm.sourceGroups.forEach { group ->
+            Text(group.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
+            FlowRow(horizontalArrangement = gap) {
+                group.sources.forEach { s ->
+                    val hidden = store.isSourceHidden(s.id)
+                    FilterChip(selected = !hidden, onClick = { store.setSourceHidden(s.id, !hidden) }, label = { Text(s.name) })
+                }
             }
         }
 

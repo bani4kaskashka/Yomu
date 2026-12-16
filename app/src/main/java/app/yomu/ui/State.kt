@@ -77,19 +77,34 @@ sealed class Entry {
     }
 }
 
+/** A titled block of sites in the site picker. */
+class SourceGroup(val title: String, val sources: List<Source>)
+
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val store = Store(app)
-    val sources: List<Source> = listOf(
-        // Doujinshi and manga galleries.
-        EHentaiSource(), NHentaiSource(), GalleryCmsSource.imHentai(), GalleryCmsSource.hentaiFox(), GalleryCmsSource.asmHentai(),
-        PururinSource(), ThreeHentaiSource(), HentaiForceSource(), HentaiPawSource(), NineHentaiSource(), NHentaiXxxSource(),
-        DoujinSexySource(), DoujinsSource(), LusciousSource(), MyHentaiGallerySource(),
-        // Series with chapters.
-        Hentai2ReadSource(), HentaiHereSource(), MangaDexSource(),
-        // Western comics.
-        MusesSource(), GalleryCmsSource.comicPorn(), MultpornSource(), HdPornComicsSource(), AllPornComicSource(),
-        ILikeComixSource(), XyzComicsSource(), EggPornComicsSource(),
+    /**
+     * Every site the app can read, in the order and groups the site picker shows them.
+     * Adding or removing a site is one entry here; the picker and settings follow.
+     */
+    val sourceGroups: List<SourceGroup> = listOf(
+        SourceGroup(
+            "Doujinshi and manga",
+            listOf(
+                EHentaiSource(), NHentaiSource(), GalleryCmsSource.imHentai(), GalleryCmsSource.hentaiFox(), GalleryCmsSource.asmHentai(),
+                PururinSource(), ThreeHentaiSource(), HentaiForceSource(), HentaiPawSource(), NineHentaiSource(), NHentaiXxxSource(),
+                DoujinSexySource(), DoujinsSource(), LusciousSource(), MyHentaiGallerySource(),
+            ),
+        ),
+        SourceGroup("Series with chapters", listOf(Hentai2ReadSource(), HentaiHereSource(), MangaDexSource())),
+        SourceGroup(
+            "Western comics",
+            listOf(
+                MusesSource(), GalleryCmsSource.comicPorn(), MultpornSource(), HdPornComicsSource(), AllPornComicSource(),
+                ILikeComixSource(), XyzComicsSource(), EggPornComicsSource(),
+            ),
+        ),
     )
+    val sources: List<Source> = sourceGroups.flatMap { it.sources }
     fun source(id: String): Source = sources.firstOrNull { it.id == id } ?: sources.first()
 
     val stack = mutableStateListOf<Entry>()

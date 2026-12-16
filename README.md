@@ -63,7 +63,7 @@ Western comics:
 
 Not every site supports every filter. The app only shows the filters and sort choices that the site you picked really has. Some sites only have search, one tag at a time, and sorting.
 
-You can turn off sites you do not use in Settings, so the site menu stays short.
+Tap the site name to open the site list. All sites are shown in groups on one screen. Tap **Edit** there to hide the sites you do not use, or to bring them back.
 
 ## Install
 

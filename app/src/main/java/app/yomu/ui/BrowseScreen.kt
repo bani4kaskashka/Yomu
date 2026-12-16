@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
@@ -71,6 +72,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun BrowseScreen(vm: AppViewModel, model: BrowseModel, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
     var showFilters by remember { mutableStateOf(false) }
+    var showSites by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val source = model.source
     val spec = model.spec
@@ -120,12 +122,12 @@ fun BrowseScreen(vm: AppViewModel, model: BrowseModel, onBack: (() -> Unit)?, mo
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!inAlbum) {
-                val shown = vm.sources.filter { it.id == source.id || !vm.store.isSourceHidden(it.id) }
-                MenuChip(source.name, shown.map { it.id to it.name }, source.id) { id ->
-                    val s = vm.source(id)
-                    model.changeSource(s)
-                    if (onBack == null) vm.store.defaultSource = s.id
-                }
+                FilterChip(
+                    selected = true,
+                    onClick = { showSites = true },
+                    label = { Text(source.name, maxLines = 1) },
+                    trailingIcon = { Icon(Icons.Default.ArrowDropDown, null, Modifier.size(18.dp)) },
+                )
             }
             val sortChoices = if (inAlbum) source.sorts.filter { it.usesQuery } else source.sorts
             MenuChip(sort.label, sortChoices.map { it.id to it.label }, sort.id) { id -> model.update(spec.copy(sort = id)) }
@@ -186,6 +188,78 @@ fun BrowseScreen(vm: AppViewModel, model: BrowseModel, onBack: (() -> Unit)?, mo
             showFilters = false
             sheetCloses++
             model.update(it)
+        }
+    }
+    if (showSites) {
+        SiteSheet(vm, source.id, onDismiss = { showSites = false; sheetCloses++ }) { id ->
+            showSites = false
+            sheetCloses++
+            val s = vm.source(id)
+            model.changeSource(s)
+            if (onBack == null) vm.store.defaultSource = s.id
+        }
+    }
+}
+
+/**
+ * The site picker. Every site is a chip, grouped by kind, so the whole list fits on one screen.
+ * "Edit" turns the same list into switches for which sites are shown here.
+ */
+@Composable
+private fun SiteSheet(vm: AppViewModel, current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    val store = vm.store
+    var editing by remember { mutableStateOf(false) }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(if (editing) "Choose your sites" else "Sites", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        if (editing) "Tap a site to show or hide it in this list." else "Tap a site to browse it.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = { editing = !editing }) { Text(if (editing) "Done" else "Edit") }
+            }
+            vm.sourceGroups.forEach { group ->
+                // The site in use always stays listed, even when hidden, so the list never looks like it lost it.
+                val shown = if (editing) group.sources else group.sources.filter { it.id == current || !store.isSourceHidden(it.id) }
+                if (shown.isNotEmpty()) {
+                    SectionTitle(group.title)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        shown.forEach { s ->
+                            if (editing) {
+                                val hidden = store.isSourceHidden(s.id)
+                                FilterChip(
+                                    selected = !hidden,
+                                    onClick = { store.setSourceHidden(s.id, !hidden) },
+                                    label = { Text(s.name) },
+                                    leadingIcon = if (hidden) null else {
+                                        { Icon(Icons.Default.Check, "Shown", Modifier.size(16.dp)) }
+                                    },
+                                )
+                            } else {
+                                FilterChip(
+                                    selected = s.id == current,
+                                    onClick = { if (s.id == current) onDismiss() else onPick(s.id) },
+                                    label = { Text(s.name) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            val hiddenCount = vm.sources.count { store.isSourceHidden(it.id) }
+            if (!editing && hiddenCount > 0) {
+                Text(
+                    "$hiddenCount hidden. Tap Edit to bring them back.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 16.dp),
+                )
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
