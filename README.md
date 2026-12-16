@@ -12,11 +12,42 @@
 
 Yomu is a reader. It loads galleries straight from the sites and shows them in one clean app. It does not download or save comics to your phone.
 
-Sites it can read:
+It can read 26 sites.
+
+Doujinshi and manga galleries:
 
 - E-Hentai
 - nhentai
+- IMHentai
+- HentaiFox
+- AsmHentai
+- Pururin
+- 3Hentai
+- HentaiForce
+- HentaiPaw
+- 9Hentai
+- nhentai.xxx
+- Doujin.sexy
+- Doujins
+- Luscious
+- MyHentaiGallery
+
+Series with chapters:
+
+- Hentai2Read
+- HentaiHere
+- MangaDex
+
+Western comics:
+
 - 8muses
+- ComicPorn
+- Multporn
+- HD Porn Comics
+- AllPornComic
+- ILikeComix
+- XYZ Comics
+- Egg Porn Comics
 
 ## Features
 
@@ -30,7 +61,9 @@ Sites it can read:
 - **Library**: favourites and reading history. It remembers the page you stopped on.
 - **Privacy**: an option to hide the app in the recent apps view.
 
-Not every site supports every filter. 8muses only has search, one tag at a time, and sorting.
+Not every site supports every filter. The app only shows the filters and sort choices that the site you picked really has. Some sites only have search, one tag at a time, and sorting.
+
+You can turn off sites you do not use in Settings, so the site menu stays short.
 
 ## Install
 
@@ -46,7 +79,7 @@ Needs Android 8.0 or newer.
 - Tap a gallery to see its details, tags and pages. Tap **Read** to start.
 - In the reader, tap the middle of the screen to show the page slider and the reading direction menu. In page mode, tap the left or right side to turn the page.
 - **Library** tab: your favourites and history.
-- **Settings** tab: reading direction, preferred language, blocked tags and saved tags.
+- **Settings** tab: reading direction, preferred language, which sites to show, blocked tags and saved tags.
 
 ## Your data
 
@@ -76,4 +109,5 @@ This talks to the real sites, so it needs internet.
 
 - Yomu is not connected to any of these sites. If a site changes its pages, that part of the app can stop working until it is updated.
 - There is no login, so content that needs an account is not available.
+- Newer Luscious albums use AVIF pictures. Those need Android 12 or newer to show.
 - All content belongs to its owners. Yomu only displays what the sites already show.

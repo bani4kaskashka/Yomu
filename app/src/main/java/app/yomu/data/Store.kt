@@ -25,6 +25,15 @@ class Store(ctx: Context) {
     var listLayout: Boolean by boolPref("listLayout", true)
     var ageConfirmed: Boolean by boolPref("ageConfirmed", false)
     var secure: Boolean by boolPref("secure", false)
+    /** Ids of the sites left out of the site menu, separated by commas. */
+    private var hiddenSourceIds: String by stringPref("hiddenSources", "")
+
+    fun isSourceHidden(id: String): Boolean = id in hiddenSourceIds.split(',')
+
+    fun setSourceHidden(id: String, hidden: Boolean) {
+        val ids = hiddenSourceIds.split(',').filter { it.isNotEmpty() && it != id }
+        hiddenSourceIds = (if (hidden) ids + id else ids).joinToString(",")
+    }
 
     init {
         runCatching {

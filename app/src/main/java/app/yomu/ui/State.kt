@@ -9,17 +9,37 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import app.yomu.data.AllPornComicSource
+import app.yomu.data.DoujinSexySource
+import app.yomu.data.DoujinsSource
 import app.yomu.data.EHentaiSource
+import app.yomu.data.EggPornComicsSource
 import app.yomu.data.Gallery
+import app.yomu.data.GalleryCmsSource
 import app.yomu.data.GalleryDetail
+import app.yomu.data.HdPornComicsSource
+import app.yomu.data.Hentai2ReadSource
+import app.yomu.data.HentaiForceSource
+import app.yomu.data.HentaiHereSource
+import app.yomu.data.HentaiPawSource
+import app.yomu.data.ILikeComixSource
+import app.yomu.data.LusciousSource
+import app.yomu.data.MangaDexSource
+import app.yomu.data.MultpornSource
 import app.yomu.data.MusesSource
+import app.yomu.data.MyHentaiGallerySource
 import app.yomu.data.NHentaiSource
+import app.yomu.data.NHentaiXxxSource
+import app.yomu.data.NineHentaiSource
 import app.yomu.data.PageRef
+import app.yomu.data.PururinSource
 import app.yomu.data.SearchSpec
 import app.yomu.data.Source
 import app.yomu.data.SourceException
 import app.yomu.data.Store
 import app.yomu.data.Tag
+import app.yomu.data.ThreeHentaiSource
+import app.yomu.data.XyzComicsSource
 import coil.imageLoader
 import coil.request.ImageRequest
 import kotlinx.coroutines.CancellationException
@@ -59,7 +79,17 @@ sealed class Entry {
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val store = Store(app)
-    val sources: List<Source> = listOf(EHentaiSource(), NHentaiSource(), MusesSource())
+    val sources: List<Source> = listOf(
+        // Doujinshi and manga galleries.
+        EHentaiSource(), NHentaiSource(), GalleryCmsSource.imHentai(), GalleryCmsSource.hentaiFox(), GalleryCmsSource.asmHentai(),
+        PururinSource(), ThreeHentaiSource(), HentaiForceSource(), HentaiPawSource(), NineHentaiSource(), NHentaiXxxSource(),
+        DoujinSexySource(), DoujinsSource(), LusciousSource(), MyHentaiGallerySource(),
+        // Series with chapters.
+        Hentai2ReadSource(), HentaiHereSource(), MangaDexSource(),
+        // Western comics.
+        MusesSource(), GalleryCmsSource.comicPorn(), MultpornSource(), HdPornComicsSource(), AllPornComicSource(),
+        ILikeComixSource(), XyzComicsSource(), EggPornComicsSource(),
+    )
     fun source(id: String): Source = sources.firstOrNull { it.id == id } ?: sources.first()
 
     val stack = mutableStateListOf<Entry>()
@@ -94,7 +124,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Replaces the detail screen of a container album with a browsable listing of what is inside it. */
     fun openFolder(from: DetailModel, g: Gallery) {
         val s = source(g.sourceId)
-        val model = BrowseModel(this, s, SearchSpec(sort = s.sorts.first().id, parent = g.id, parentTitle = g.title)).also { it.refresh() }
+        // defaultSpec carries the preferred language, which matters for sites whose chapters come in many languages.
+        val model = BrowseModel(this, s, defaultSpec(s).copy(parent = g.id, parentTitle = g.title)).also { it.refresh() }
         val i = stack.indexOfFirst { it is Entry.Detail && it.model === from }
         if (i >= 0) {
             stack[i].close()

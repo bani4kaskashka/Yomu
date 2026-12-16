@@ -120,7 +120,8 @@ fun BrowseScreen(vm: AppViewModel, model: BrowseModel, onBack: (() -> Unit)?, mo
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!inAlbum) {
-                MenuChip(source.name, vm.sources.map { it.id to it.name }, source.id) { id ->
+                val shown = vm.sources.filter { it.id == source.id || !vm.store.isSourceHidden(it.id) }
+                MenuChip(source.name, shown.map { it.id to it.name }, source.id) { id ->
                     val s = vm.source(id)
                     model.changeSource(s)
                     if (onBack == null) vm.store.defaultSource = s.id
@@ -239,7 +240,10 @@ fun MenuChip(label: String, choices: List<Pair<String, String>>, selected: Strin
             label = { Text(label, maxLines = 1) },
             trailingIcon = { Icon(Icons.Default.ArrowDropDown, null, Modifier.size(18.dp)) },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        // Long menus (the site list) should open at the top again, not where they were last scrolled to.
+        val scroll = rememberScrollState()
+        LaunchedEffect(open) { if (open) scroll.scrollTo(0) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = scroll) {
             choices.forEach { (id, text) ->
                 DropdownMenuItem(
                     text = { Text(text, color = if (id == selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },
