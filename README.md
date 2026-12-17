@@ -69,7 +69,7 @@ Tap the site name to open the site list. All sites are shown in groups on one sc
 
 ## Install
 
-1. Download [`Yomu.apk`](Yomu.apk) on your Android phone.
+1. Download [`Yomu.apk`](https://github.com/bani4kaskashka/Yomu/releases/latest/download/Yomu.apk) on your Android phone. Older versions are on the [Releases](https://github.com/bani4kaskashka/Yomu/releases) page.
 2. Open the file. If Android asks, allow installing apps from this source.
 3. Open Yomu.
 
