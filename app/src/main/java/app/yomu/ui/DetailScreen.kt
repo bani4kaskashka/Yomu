@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -30,7 +31,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -51,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.yomu.data.AlbumPath
 import app.yomu.data.Tag
 import kotlinx.coroutines.delay
 
@@ -132,6 +136,29 @@ fun DetailScreen(vm: AppViewModel, model: DetailModel) {
             }
 
             if (detail != null) {
+                if (detail.links.isNotEmpty()) {
+                    // Where this comic sits: its artist's album first, then any series it is part of.
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Column(Modifier.padding(top = 6.dp)) {
+                            detail.links.groupBy { it.role }.forEach { (role, links) ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(role, Modifier.width(78.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        links.forEach { link ->
+                                            AssistChip(
+                                                onClick = { vm.openGallery(link.album) },
+                                                label = { Text(link.album.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                                leadingIcon = if (role == AlbumPath.ARTIST) {
+                                                    { Icon(Icons.Default.Person, null, Modifier.size(18.dp)) }
+                                                } else null,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 if (detail.info.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Column(Modifier.padding(top = 10.dp)) {

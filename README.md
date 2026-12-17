@@ -12,7 +12,7 @@
 
 Yomu is a reader. It loads galleries straight from the sites and shows them in one clean app. It does not download or save comics to your phone.
 
-It can read 26 sites.
+It can read 27 sites.
 
 Doujinshi and manga galleries:
 
@@ -41,6 +41,7 @@ Series with chapters:
 Western comics:
 
 - 8muses
+- Erofus
 - ComicPorn
 - Multporn
 - HD Porn Comics
@@ -59,6 +60,7 @@ Western comics:
 - **Zoom**: pinch or double tap.
 - **Jump** to any page with the slider or the page thumbnails.
 - **Library**: favourites and reading history. It remembers the page you stopped on.
+- **Artist pages** on 8muses and Erofus: tap the artist name on a comic to see everything they made. Tap the heart there to keep the artist in your favourites.
 - **Privacy**: an option to hide the app in the recent apps view.
 
 Not every site supports every filter. The app only shows the filters and sort choices that the site you picked really has. Some sites only have search, one tag at a time, and sorting.

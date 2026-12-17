@@ -77,8 +77,8 @@ class MusesSource : Source {
                     id = path,
                     title = a.selectFirst(".title-text")?.text().orEmpty().ifEmpty { a.attr("title") }.ifEmpty { segments.last().replace('-', ' ') },
                     thumb = absolute(src),
-                    // Shows where the album sits, e.g. the publisher it belongs to.
-                    category = if (segments.size > 1) segments.first().replace('-', ' ') else "",
+                    // Shows whose album this is, e.g. the artist or studio it belongs to.
+                    category = AlbumPath.artistName(path),
                 ),
             )
         }
@@ -113,13 +113,19 @@ class MusesSource : Source {
             pictures += PageRef(pictures.size, th.replace("/image/th/", "/image/fl/"), Thumb(th, w = w, h = h))
         }
         val children = parseAlbums(doc)
-        val crumbs = doc.select(".top-menu-breadcrumb li a").map { it.text() }.filter { it.isNotBlank() }
+        // The albums above this one, top first, as (path, name).
+        val crumbs = doc.select(".top-menu-breadcrumb li a[href^=/porn/album/]").map {
+            it.attr("href").removePrefix("/porn/album/").substringBefore('?').trim('/') to it.text().trim()
+        }.filter { it.first.isNotEmpty() }
         val info = ArrayList<Pair<String, String>>()
-        if (crumbs.size > 1) info += "Path" to crumbs.joinToString(" / ")
         if (pictures.isNotEmpty()) info += "Length" to "${pictures.size} pages"
         val gallery = g.copy(
-            title = doc.selectFirst("h1.page-title")?.text().orEmpty().ifEmpty { crumbs.lastOrNull().orEmpty() }.ifEmpty { g.title },
-            thumb = g.thumb.ifEmpty { pictures.firstOrNull()?.thumb?.url.orEmpty() },
+            title = doc.selectFirst("h1.page-title")?.text().orEmpty()
+                .ifEmpty { crumbs.lastOrNull { it.first == g.id }?.second.orEmpty() }
+                .ifEmpty { g.title }
+                .ifEmpty { AlbumPath.pretty(g.id.substringAfterLast('/')) },
+            thumb = g.thumb.ifEmpty { pictures.firstOrNull()?.thumb?.url ?: children.firstOrNull()?.thumb.orEmpty() },
+            category = if (AlbumPath.isArtist(g.id)) AlbumPath.ARTIST else g.category,
             pages = pictures.size,
         )
         return GalleryDetail(
@@ -129,6 +135,7 @@ class MusesSource : Source {
             firstPages = pictures,
             info = info,
             children = children,
+            links = AlbumPath.links(id, g.id, crumbs),
         )
     }
 

@@ -31,6 +31,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,6 +66,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.yomu.data.AlbumPath
 import app.yomu.data.SearchSpec
 import app.yomu.data.Source
 import app.yomu.data.Tag
@@ -87,7 +90,22 @@ fun BrowseScreen(vm: AppViewModel, model: BrowseModel, onBack: (() -> Unit)?, mo
             if (inAlbum) {
                 Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                     Text(spec.parentTitle.ifEmpty { "Album" }, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(source.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        if (model.album?.category == AlbumPath.ARTIST) "Artist on ${source.name}" else source.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                // Saving an album keeps an artist or a series one tap away in the Library.
+                model.album?.let { album ->
+                    val isFav = vm.store.isFavorite(album)
+                    IconButton(onClick = { vm.store.toggleFavorite(album) }) {
+                        Icon(
+                            if (isFav) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            if (isFav) "Remove from favourites" else "Add to favourites",
+                            tint = if (isFav) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             } else {
                 var text by remember(spec.text) { mutableStateOf(spec.text) }

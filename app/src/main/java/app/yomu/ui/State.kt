@@ -14,6 +14,7 @@ import app.yomu.data.DoujinSexySource
 import app.yomu.data.DoujinsSource
 import app.yomu.data.EHentaiSource
 import app.yomu.data.EggPornComicsSource
+import app.yomu.data.ErofusSource
 import app.yomu.data.Gallery
 import app.yomu.data.GalleryCmsSource
 import app.yomu.data.GalleryDetail
@@ -99,7 +100,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         SourceGroup(
             "Western comics",
             listOf(
-                MusesSource(), GalleryCmsSource.comicPorn(), MultpornSource(), HdPornComicsSource(), AllPornComicSource(),
+                MusesSource(), ErofusSource(), GalleryCmsSource.comicPorn(), MultpornSource(), HdPornComicsSource(), AllPornComicSource(),
                 ILikeComixSource(), XyzComicsSource(), EggPornComicsSource(),
             ),
         ),
@@ -140,7 +141,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun openFolder(from: DetailModel, g: Gallery) {
         val s = source(g.sourceId)
         // defaultSpec carries the preferred language, which matters for sites whose chapters come in many languages.
-        val model = BrowseModel(this, s, defaultSpec(s).copy(parent = g.id, parentTitle = g.title)).also { it.refresh() }
+        val model = BrowseModel(this, s, defaultSpec(s).copy(parent = g.id, parentTitle = g.title), album = g).also { it.refresh() }
         val i = stack.indexOfFirst { it is Entry.Detail && it.model === from }
         if (i >= 0) {
             stack[i].close()
@@ -160,7 +161,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 }
 
-class BrowseModel(private val app: AppViewModel, source: Source, spec: SearchSpec) {
+/** [album] is set when this lists what is inside one album (an artist, a series), so it can be saved as a favourite. */
+class BrowseModel(private val app: AppViewModel, source: Source, spec: SearchSpec, val album: Gallery? = null) {
     private val scope = newScope()
     var source by mutableStateOf(source)
         private set

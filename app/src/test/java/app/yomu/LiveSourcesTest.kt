@@ -1,6 +1,9 @@
 package app.yomu
 
+import app.yomu.data.AlbumPath
 import app.yomu.data.EHentaiSource
+import app.yomu.data.ErofusSource
+import app.yomu.data.GalleryDetail
 import app.yomu.data.MusesSource
 import app.yomu.data.NHentaiSource
 import app.yomu.data.Net
@@ -79,6 +82,80 @@ class LiveSourcesTest {
         assertTrue(d.pageCount > 0)
         checkImage(s.image(d.gallery, d.firstPages.first(), 0))
         checkImage(s.image(d.gallery, d.firstPages.last(), 1))
+        checkArtist(s, d)
+    }
+
+    /** A comic links to its artist's album, and that album lists the artist's work. */
+    private suspend fun checkArtist(s: Source, d: GalleryDetail) {
+        println("${s.id} links: ${d.links.map { it.role + " depth " + it.album.id.split('/').size }}")
+        val artist = d.links.single { it.role == AlbumPath.ARTIST }.album
+        assertTrue(artist.title.isNotBlank())
+        assertTrue(d.gallery.id.startsWith(artist.id + "/"))
+        delay(1000)
+        val profile = s.detail(artist)
+        println("${s.id} artist album: folder=${profile.isFolder}, children=${profile.children.size}, marked=${profile.gallery.category}, " +
+            "cover=${profile.gallery.thumb.startsWith("https://")}, links=${profile.links.size}")
+        assertTrue(profile.isFolder)
+        assertEquals(AlbumPath.ARTIST, profile.gallery.category)
+        assertTrue(profile.links.none { it.role == AlbumPath.ARTIST })
+        delay(1000)
+        val works = s.list(SearchSpec(parent = artist.id, sort = s.sorts.first().id), null)
+        println("${s.id} artist works: ${works.items.size}, next=${works.next}")
+        assertTrue(works.items.isNotEmpty())
+        assertTrue(works.items.all { it.id.startsWith(artist.id + "/") })
+    }
+
+    @Test
+    fun erofus() = runBlocking {
+        val s = ErofusSource()
+        val root = s.list(SearchSpec(), null)
+        println("ero root: ${root.items.size} albums, next=${root.next}, thumbs=${root.items.count { it.thumb.startsWith("https://") }}, titled=${root.items.count { it.title.isNotBlank() }}")
+        assertTrue(root.items.size > 20)
+        assertTrue(root.next != null)
+        delay(1000)
+        val root2 = s.list(SearchSpec(), root.next)
+        println("ero root page 2: ${root2.items.size} albums, overlap=${root2.items.count { a -> root.items.any { it.id == a.id } }}")
+        assertTrue(root2.items.isNotEmpty())
+        for (sort in listOf("liked", "viewed", "az")) {
+            delay(1000)
+            val p = s.list(SearchSpec(sort = sort), null)
+            println("ero sort=$sort: ${p.items.size} albums, same first as newest=${p.items.first().id == root.items.first().id}")
+            assertTrue(p.items.isNotEmpty())
+        }
+        delay(1000)
+        val search = s.list(SearchSpec(text = "milf"), null)
+        delay(1000)
+        val narrowed = s.list(SearchSpec(text = "milf", include = listOf(Tag("", "incest"))), null)
+        println("ero search: ${search.items.size} albums, next=${search.next}; with a tag: ${narrowed.items.size}, next=${narrowed.next}; " +
+            "depths=${search.items.groupingBy { it.id.split('/').size }.eachCount()}, withArtist=${search.items.count { it.category.isNotEmpty() }}")
+        assertTrue(search.items.isNotEmpty() && narrowed.items.isNotEmpty())
+        delay(1000)
+        val none = s.list(SearchSpec(text = "zzqxv"), null)
+        println("ero search with no matches: ${none.items.size} albums")
+        assertEquals(0, none.items.size)
+        delay(1000)
+        val tag = s.list(SearchSpec(include = listOf(Tag("", "big dick"))), null)
+        println("ero tag: ${tag.items.size} albums, next=${tag.next}")
+        assertTrue(tag.items.isNotEmpty())
+        println("ero suggest: ${s.suggest("b").size} tags")
+
+        // Walk down from a deep search hit until we reach an album that holds pictures.
+        var g = search.items.maxByOrNull { it.id.count { c -> c == '/' } }!!
+        var d = s.detail(g)
+        var depth = 0
+        while (d.isFolder && depth < 5) {
+            delay(1000)
+            g = d.children.first()
+            d = s.detail(g)
+            depth++
+        }
+        println("ero comic: pages=${d.pageCount}, thumbs=${d.firstPages.count { it.thumb != null }}, tags=${d.tags.size}, info=${d.info.map { it.first }}, " +
+            "titled=${d.gallery.title.isNotBlank()}, cover=${d.gallery.thumb.startsWith("https://")}, ratio=${d.firstPages.firstOrNull()?.thumb?.ratio}")
+        assertTrue(d.pageCount > 0)
+        assertEquals(d.pageCount, d.firstPages.size)
+        checkImage(s.image(d.gallery, d.firstPages.first(), 0))
+        checkImage(s.image(d.gallery, d.firstPages.last(), 0))
+        checkArtist(s, d)
     }
 
     private suspend fun walk(s: Source, spec: SearchSpec) {

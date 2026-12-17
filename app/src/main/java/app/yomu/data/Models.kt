@@ -56,9 +56,63 @@ data class GalleryDetail(
     val info: List<Pair<String, String>> = emptyList(),
     /** Sub-albums, for sites that nest albums inside albums. */
     val children: List<Gallery> = emptyList(),
+    /** Albums this one sits in, such as its artist's album with everything else they made. */
+    val links: List<AlbumLink> = emptyList(),
 ) {
     /** True when this is only a container of other albums and has nothing to read itself. */
     val isFolder: Boolean get() = pageCount == 0 && children.isNotEmpty()
+}
+
+/** A way from a comic to an album it belongs to. [role] is the label shown next to it, such as "Artist". */
+data class AlbumLink(val role: String, val album: Gallery)
+
+/**
+ * Sites like 8muses and Erofus have no artist pages as such: the artist (or studio) is the album at the top
+ * of the path, with everything they made inside it. This turns the albums above a comic into links.
+ */
+object AlbumPath {
+    const val ARTIST = "Artist"
+    const val SERIES = "Part of"
+
+    /** Catch-all shelves such as "Various Authors" hold one artist per sub-album, so the artist is one step down. */
+    private fun isShelf(segment: String) = segment.lowercase().filter { it.isLetter() }.startsWith("various")
+
+    /** How many leading parts of an album path name the artist. */
+    fun artistDepth(segments: List<String>): Int = if (segments.size > 1 && isShelf(segments[0])) 2 else 1
+
+    /** True when the album at [path] is an artist's own album. */
+    fun isArtist(path: String): Boolean {
+        val segments = path.split('/')
+        return segments.size == artistDepth(segments) && !isShelf(segments.last())
+    }
+
+    /** Readable name for a path part when the site gives none. */
+    fun pretty(segment: String): String =
+        runCatching { java.net.URLDecoder.decode(segment, "UTF-8") }.getOrDefault(segment).replace('-', ' ').replace('_', ' ').trim()
+
+    /**
+     * Links for the album at [path]. [ancestors] are the albums above it, top first, as (path, title) pairs.
+     * The album itself gets no link, so an artist's own album has none.
+     */
+    fun links(sourceId: String, path: String, ancestors: List<Pair<String, String>>): List<AlbumLink> {
+        val depth = artistDepth(path.split('/'))
+        return ancestors.filter { it.first.isNotEmpty() && it.first != path }.mapNotNull { (p, title) ->
+            val n = p.split('/').size
+            val album = Gallery(sourceId = sourceId, id = p, title = title.ifBlank { pretty(p.substringAfterLast('/')) })
+            when {
+                n < depth -> null
+                n == depth -> AlbumLink(ARTIST, album.copy(category = ARTIST))
+                else -> AlbumLink(SERIES, album)
+            }
+        }
+    }
+
+    /** Name of the artist album a path sits in, for showing under a title in listings. */
+    fun artistName(path: String): String {
+        val segments = path.split('/')
+        val depth = artistDepth(segments)
+        return if (segments.size > depth) pretty(segments[depth - 1]) else ""
+    }
 }
 
 data class SearchSpec(
