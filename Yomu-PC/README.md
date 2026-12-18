@@ -8,7 +8,7 @@ It is the same app as the Android one, laid out for a mouse, a keyboard and a wi
 
 ## Install and run
 
-1. Get `Yomu-PC-windows.zip` (see "Build it yourself" below if you do not have it).
+1. Download [Yomu-PC-windows.zip](https://github.com/bani4kaskashka/Yomu/releases/download/pc-v1.3/Yomu-PC-windows.zip). Other versions are on the [Releases page](https://github.com/bani4kaskashka/Yomu/releases).
 2. Unzip it anywhere, for example on your Desktop.
 3. Open the `Yomu` folder and double-click `Yomu.exe`.
 
