@@ -37,6 +37,8 @@ dependencies {
     implementation("org.json:json:20240303")
     implementation("io.coil-kt.coil3:coil-compose:3.0.4")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
+    // Lets the app ask Windows for real borderless full screen.
+    implementation("net.java.dev.jna:jna:5.14.0")
 
 }
 

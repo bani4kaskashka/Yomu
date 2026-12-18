@@ -65,10 +65,11 @@ class Stage(val vm: AppState, val width: Int = 1280, val height: Int = 860) {
 
     @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
     /** Presses a key the way the window does: first whatever has the keyboard, then the app's own shortcuts. */
-    suspend fun key(key: Key, shift: Boolean = false, ctrl: Boolean = false) {
-        val down = KeyEvent(key, KeyEventType.KeyDown, isShiftPressed = shift, isCtrlPressed = ctrl)
+    suspend fun key(key: Key, shift: Boolean = false, ctrl: Boolean = false, alt: Boolean = false) {
+        val down = KeyEvent(key, KeyEventType.KeyDown, isShiftPressed = shift, isCtrlPressed = ctrl, isAltPressed = alt)
         if (!vm.onFirstKey(down) && !scene.sendKeyEvent(down)) vm.onKey(down)
-        scene.sendKeyEvent(KeyEvent(key, KeyEventType.KeyUp, isShiftPressed = shift, isCtrlPressed = ctrl))
+        val up = KeyEvent(key, KeyEventType.KeyUp, isShiftPressed = shift, isCtrlPressed = ctrl, isAltPressed = alt)
+        if (!vm.onFirstKey(up)) scene.sendKeyEvent(up)
         settle(250)
     }
 

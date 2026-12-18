@@ -447,7 +447,7 @@ private fun ReaderOverlay(vm: AppState, model: ReaderModel, mode: String, contro
             TextButton(onClick = { controls?.zoom(-1) }, modifier = noFocus.hand()) { Text("−", style = MaterialTheme.typography.titleLarge) }
             TextButton(onClick = { controls?.zoom(0) }, modifier = noFocus.hand()) { Text(controls?.zoomText ?: "100%", color = Color.White) }
             TextButton(onClick = { controls?.zoom(1) }, modifier = noFocus.hand()) { Text("+", style = MaterialTheme.typography.titleLarge) }
-            TextButton(onClick = { vm.fullscreen = !vm.fullscreen }, modifier = noFocus.hand()) { Text(if (vm.fullscreen) "Leave full screen" else "Full screen") }
+            FullscreenAction(vm, tint = Color.White, modifier = noFocus)
         }
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Scrim).pointerInput(Unit) {}.padding(horizontal = 24.dp, vertical = 8.dp),

@@ -91,6 +91,14 @@ private fun Screens(vm: AppState) {
                     selected = vm.tab == 2, onClick = { if (onHome) vm.tab = 2 else vm.goHome(2) },
                     icon = { Icon(Icons.Default.Settings, null) }, label = { Text("Settings") }, modifier = Modifier.hand().testTag("nav-settings"),
                 )
+                // Full screen sits on its own at the bottom of the bar. F11 and Alt+Enter do the same.
+                Spacer(Modifier.weight(1f))
+                NavigationRailItem(
+                    selected = vm.fullscreen, onClick = { vm.toggleFullscreen() },
+                    icon = { Icon(if (vm.fullscreen) FullscreenExitIcon else FullscreenIcon, null) },
+                    label = { Text("Full screen", maxLines = 1) }, modifier = Modifier.hand().testTag("nav-fullscreen"),
+                )
+                Spacer(Modifier.height(8.dp))
             }
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 key(top?.key ?: "home-${vm.tab}") {

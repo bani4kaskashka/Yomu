@@ -59,6 +59,20 @@ fun main(args: Array<String>) {
         say("the List and Grid switch works", store.listLayout)
         stage.click(1181, 40)
 
+        // Full screen: the button at the bottom of the side bar, F11, Alt+Enter, and Esc to leave.
+        stage.click(40, 816)
+        say("the Full screen button in the side bar works", vm.fullscreen)
+        stage.click(40, 816)
+        say("the same button leaves full screen", !vm.fullscreen)
+        stage.key(Key.F11)
+        say("F11 goes to full screen", vm.fullscreen)
+        stage.key(Key.F11)
+        say("F11 again leaves it", !vm.fullscreen)
+        stage.key(Key.Enter, alt = true)
+        say("Alt+Enter goes to full screen", vm.fullscreen)
+        stage.key(Key.Escape)
+        say("Esc leaves full screen and stays on the same screen", !vm.fullscreen && vm.stack.isEmpty() && vm.tab == 0)
+
         vm.home.update(vm.home.spec.copy(text = words))
         say("a search works", stage.await { !vm.home.loading } && vm.home.error == null, "${vm.home.items.size} results for a common word")
         delay(1000)
@@ -91,6 +105,10 @@ fun main(args: Array<String>) {
 
         stage.click(1243, 33)
         say("the heart saves the gallery", store.isFavorite(detail.gallery), "${store.favorites.size} favourite")
+        stage.click(1195, 33)
+        say("the Full screen button on the gallery page works", vm.fullscreen)
+        stage.key(Key.Enter, alt = true)
+        say("Alt+Enter leaves full screen and does not start reading", !vm.fullscreen && vm.stack.lastOrNull() is Entry.Detail)
 
         // A tag that many galleries share, when there is one: a brand new artist tag can still be empty in a site's search.
         (d.tags.firstOrNull { it.ns in setOf("female", "male", "other", "tag", "") } ?: d.tags.firstOrNull())?.let { tag ->
@@ -124,8 +142,12 @@ fun main(args: Array<String>) {
 
             // Switch to page mode with the button in the bars.
             stage.click(640, 430)
-            stage.click(726, 29)
+            stage.click(771, 29)
             say("the direction buttons switch to pages, left to right", store.readerMode == "ltr")
+            stage.click(1247, 29)
+            say("the Full screen button in the reader works", vm.fullscreen)
+            stage.key(Key.F11)
+            say("F11 in the reader leaves full screen and keeps the reader open", !vm.fullscreen && vm.stack.lastOrNull() is Entry.Reader)
             stage.click(640, 430)
             stage.settle(500)
             val p = reader.current

@@ -20,6 +20,7 @@ import app.yomu.ui.App
 import app.yomu.ui.AppState
 import org.jetbrains.skia.Image
 import java.awt.Dimension
+import java.awt.GraphicsEnvironment
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -46,8 +47,10 @@ fun main() {
     application {
         // Window size from last time, as "width,height,maximized".
         val saved = remember { vm.store.window.split(',') }
-        val width = saved.getOrNull(0)?.toIntOrNull()?.coerceIn(860, 6000) ?: 1280
-        val height = saved.getOrNull(1)?.toIntOrNull()?.coerceIn(600, 4000) ?: 860
+        // The window must fit above the task bar. On a small screen its bottom, with the Full screen button, would hide behind it.
+        val room = remember { runCatching { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }.getOrNull() }
+        val width = (saved.getOrNull(0)?.toIntOrNull()?.coerceIn(860, 6000) ?: 1280).coerceAtMost(maxOf(860, room?.width ?: 6000))
+        val height = (saved.getOrNull(1)?.toIntOrNull()?.coerceIn(600, 4000) ?: 860).coerceAtMost(maxOf(600, room?.height ?: 4000))
         val windowState = rememberWindowState(
             placement = if (saved.getOrNull(2) == "true") WindowPlacement.Maximized else WindowPlacement.Floating,
             position = WindowPosition(Alignment.Center),
@@ -55,14 +58,10 @@ fun main() {
         )
         var floatingSize by remember { mutableStateOf(DpSize(width.dp, height.dp)) }
         var beforeFullscreen by remember { mutableStateOf(WindowPlacement.Floating) }
+        val borderless = remember { BorderlessFullscreen().also { it.prepare() } }
         LaunchedEffect(windowState.size, windowState.placement) {
-            if (windowState.placement == WindowPlacement.Floating) floatingSize = windowState.size
-        }
-        LaunchedEffect(vm.fullscreen) {
-            if (vm.fullscreen) {
-                if (windowState.placement != WindowPlacement.Fullscreen) beforeFullscreen = windowState.placement
-                windowState.placement = WindowPlacement.Fullscreen
-            } else if (windowState.placement == WindowPlacement.Fullscreen) windowState.placement = beforeFullscreen
+            // In full screen the window is as big as the screen. That is not the size to remember.
+            if (!vm.fullscreen && !borderless.active && windowState.placement == WindowPlacement.Floating) floatingSize = windowState.size
         }
 
         fun close() {
@@ -75,6 +74,15 @@ fun main() {
         val icon = remember { iconBytes?.let { BitmapPainter(Image.makeFromEncoded(it).toComposeImageBitmap()) } }
         Window(onCloseRequest = ::close, state = windowState, title = "Yomu", icon = icon, onPreviewKeyEvent = { vm.onFirstKey(it) }, onKeyEvent = { vm.onKey(it) }) {
             LaunchedEffect(Unit) { window.minimumSize = Dimension(860, 600) }
+            LaunchedEffect(vm.fullscreen) {
+                // The real thing first: no title bar, no borders, over the task bar.
+                if (borderless.set(window.windowHandle, vm.fullscreen)) return@LaunchedEffect
+                // Where that is not possible, the plain way: the window is stretched over the screen.
+                if (vm.fullscreen) {
+                    if (windowState.placement != WindowPlacement.Fullscreen) beforeFullscreen = windowState.placement
+                    windowState.placement = WindowPlacement.Fullscreen
+                } else if (windowState.placement == WindowPlacement.Fullscreen) windowState.placement = beforeFullscreen
+            }
             App(vm, onLeave = ::close)
         }
     }

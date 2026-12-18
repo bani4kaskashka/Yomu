@@ -110,6 +110,7 @@ fun DetailScreen(vm: AppState, model: DetailModel) {
             }, modifier = Modifier.hand()) { Text(if (copied) "Link copied" else "Copy link") }
             TextButton(onClick = { openInBrowser(model.source.webUrl(g)) }, modifier = Modifier.hand()) { Text("Open on ${model.source.name}") }
             IconAction(Icons.Default.Refresh, "Load again") { model.load() }
+            FullscreenAction(vm)
             IconAction(
                 if (isFav) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                 if (isFav) "Remove from favourites" else "Add to favourites",

@@ -13,6 +13,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
 import app.yomu.data.AllPornComicSource
 import app.yomu.data.DoujinSexySource
 import app.yomu.data.DoujinsSource
@@ -186,18 +187,43 @@ class AppState(
         tab = newTab
     }
 
+    fun toggleFullscreen() {
+        fullscreen = !fullscreen
+    }
+
+    /** When a full screen key last went down. A key that is held down keeps sending "down", and must not flip it over and over. */
+    private var fullscreenKeyDownAt = 0L
+
+    /** F11 and Alt+Enter switch full screen on every screen, whatever has the keyboard. */
+    private fun fullscreenKey(e: KeyEvent): Boolean {
+        // Alt+Enter also arrives as a typed line break. It is taken here, so that no text box and no system sound gets it.
+        if (e.type == KeyEventType.Unknown && e.isAltPressed && (e.utf16CodePoint == '\n'.code || e.utf16CodePoint == '\r'.code)) return true
+        val enter = e.key == Key.Enter || e.key == Key.NumPadEnter
+        if (e.key != Key.F11 && !enter) return false
+        if (e.type == KeyEventType.KeyUp) {
+            val wasOurs = fullscreenKeyDownAt != 0L
+            fullscreenKeyDownAt = 0L
+            return wasOurs
+        }
+        if (e.type != KeyEventType.KeyDown || (enter && !e.isAltPressed)) return false
+        val now = System.currentTimeMillis()
+        // A repeat of a held key arrives well within this time. Anything later is a new press, even if its "up" got lost.
+        if (now - fullscreenKeyDownAt > 1200) toggleFullscreen()
+        fullscreenKeyDownAt = now
+        return true
+    }
+
     /** Called by the window for every key before the focused control gets it. */
-    fun onFirstKey(e: KeyEvent): Boolean = e.type == KeyEventType.KeyDown && screenFirstKeys?.invoke(e) == true
+    fun onFirstKey(e: KeyEvent): Boolean {
+        if (fullscreenKey(e)) return true
+        return e.type == KeyEventType.KeyDown && screenFirstKeys?.invoke(e) == true
+    }
 
     /** Called by the window for keys nothing on screen wanted. */
     fun onKey(e: KeyEvent): Boolean {
         if (e.type != KeyEventType.KeyDown) return false
         if (screenKeys?.invoke(e) == true) return true
         return when {
-            e.key == Key.F11 -> {
-                fullscreen = !fullscreen
-                true
-            }
             e.key == Key.Escape && fullscreen -> {
                 fullscreen = false
                 true

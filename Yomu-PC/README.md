@@ -27,6 +27,7 @@ Needs Windows 10 or 11, 64-bit.
 - **Artist pages** on 8muses and Erofus: click the artist name on a comic to see everything they made. Click the heart there to keep the artist in your favourites.
 - **Reader**: scroll down like a webtoon, or flip pages left to right or right to left.
 - **Library**: favourites and reading history. It remembers the page you stopped on.
+- **Full screen**: click the button at the bottom of the bar on the left, or press **F11** or **Alt+Enter**. Gallery pages and the reader have the same button at the top right. It is real full screen: no title bar, no borders, and the Windows taskbar is covered. Press **Esc**, F11 or the button again to leave.
 
 ## Reader keys
 
@@ -39,7 +40,7 @@ Needs Windows 10 or 11, 64-bit.
 | Home and End | First and last page |
 | + and - | Zoom in and out. 0 goes back to normal |
 | G | Go to a page: type the number and press Enter |
-| F or F11 | Full screen |
+| F, F11 or Alt+Enter | Full screen |
 | M | Show or hide the bars |
 | Esc | Close the reader |
 
@@ -47,6 +48,7 @@ With the mouse: click the middle of the page to show the bars with the page slid
 
 ## Other keys
 
+- **F11** or **Alt+Enter**: full screen, on every screen.
 - **Esc** or **Alt+Left** or the back button on your mouse: go back.
 - **Ctrl+F**: jump to the search box.
 - **F5**: load the list again.

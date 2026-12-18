@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material.icons.materialIcon
+import androidx.compose.material.icons.materialPath
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -309,6 +311,41 @@ fun MessageBox(text: String, button: String? = null, onClick: () -> Unit = {}) {
             Button(onClick = onClick, modifier = Modifier.hand()) { Text(button) }
         }
     }
+}
+
+/** Four corners pointing out: go to full screen. Drawn here because the small icon set has none. */
+val FullscreenIcon: ImageVector by lazy {
+    materialIcon("Yomu.Fullscreen") {
+        materialPath {
+            moveTo(7f, 14f); horizontalLineTo(5f); verticalLineToRelative(5f); horizontalLineToRelative(5f); verticalLineToRelative(-2f); horizontalLineTo(7f); close()
+            moveTo(5f, 10f); horizontalLineToRelative(2f); verticalLineTo(7f); horizontalLineToRelative(3f); verticalLineTo(5f); horizontalLineTo(5f); close()
+            moveTo(17f, 17f); horizontalLineToRelative(-3f); verticalLineToRelative(2f); horizontalLineToRelative(5f); verticalLineToRelative(-5f); horizontalLineToRelative(-2f); close()
+            moveTo(14f, 5f); verticalLineToRelative(2f); horizontalLineToRelative(3f); verticalLineToRelative(3f); horizontalLineToRelative(2f); verticalLineTo(5f); close()
+        }
+    }
+}
+
+/** Four corners pointing in: leave full screen. */
+val FullscreenExitIcon: ImageVector by lazy {
+    materialIcon("Yomu.FullscreenExit") {
+        materialPath {
+            moveTo(5f, 16f); horizontalLineToRelative(3f); verticalLineToRelative(3f); horizontalLineToRelative(2f); verticalLineToRelative(-5f); horizontalLineTo(5f); close()
+            moveTo(8f, 8f); horizontalLineTo(5f); verticalLineToRelative(2f); horizontalLineToRelative(5f); verticalLineTo(5f); horizontalLineTo(8f); close()
+            moveTo(14f, 19f); horizontalLineToRelative(2f); verticalLineToRelative(-3f); horizontalLineToRelative(3f); verticalLineToRelative(-2f); horizontalLineToRelative(-5f); close()
+            moveTo(16f, 8f); verticalLineTo(5f); horizontalLineToRelative(-2f); verticalLineToRelative(5f); horizontalLineToRelative(5f); verticalLineTo(8f); close()
+        }
+    }
+}
+
+/** The full screen button used in the top bars. */
+@Composable
+fun FullscreenAction(vm: AppState, tint: Color = Color.Unspecified, modifier: Modifier = Modifier) {
+    IconAction(
+        if (vm.fullscreen) FullscreenExitIcon else FullscreenIcon,
+        if (vm.fullscreen) "Leave full screen (F11)" else "Full screen (F11)",
+        tint = tint,
+        modifier = modifier.testTag("fullscreen"),
+    ) { vm.toggleFullscreen() }
 }
 
 /** An icon button that says what it does when the mouse rests on it. */
