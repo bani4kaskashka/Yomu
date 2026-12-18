@@ -74,6 +74,8 @@ fun main() {
         val icon = remember { iconBytes?.let { BitmapPainter(Image.makeFromEncoded(it).toComposeImageBitmap()) } }
         Window(onCloseRequest = ::close, state = windowState, title = "Yomu", icon = icon, onPreviewKeyEvent = { vm.onFirstKey(it) }, onKeyEvent = { vm.onKey(it) }) {
             LaunchedEffect(Unit) { window.minimumSize = Dimension(860, 600) }
+            // Sync runs only while the app is open. Nothing listens on the network until the person connects a device.
+            LaunchedEffect(Unit) { vm.sync.foreground(true) }
             LaunchedEffect(vm.fullscreen) {
                 // The real thing first: no title bar, no borders, over the task bar.
                 if (borderless.set(window.windowHandle, vm.fullscreen)) return@LaunchedEffect

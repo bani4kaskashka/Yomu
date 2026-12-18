@@ -73,6 +73,25 @@ class Stage(val vm: AppState, val width: Int = 1280, val height: Int = 860) {
         settle(250)
     }
 
+    /** Types text into whatever has the keyboard, the way a real keyboard delivers it. */
+    @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+    suspend fun type(text: String) {
+        val from = java.awt.Canvas()
+        for (c in text) {
+            val typed = java.awt.event.KeyEvent(from, java.awt.event.KeyEvent.KEY_TYPED, System.currentTimeMillis(), 0, java.awt.event.KeyEvent.VK_UNDEFINED, c)
+            scene.sendKeyEvent(KeyEvent(Key.Unknown, KeyEventType.Unknown, codePoint = c.code, nativeEvent = typed))
+            settle(40)
+        }
+    }
+
+    /** What is on screen, as pixels. Only for screens that show made-up content or none. */
+    fun picture(): java.awt.image.BufferedImage {
+        val image = frame()
+        val pixels = ImageIO.read(ByteArrayInputStream(image.encodeToData(EncodedImageFormat.PNG)!!.bytes))
+        image.close()
+        return pixels
+    }
+
     /** Saves what is on screen as a PNG. Only for screens that show made-up content. */
     fun shot(file: File) {
         val image = frame()

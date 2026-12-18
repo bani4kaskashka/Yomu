@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "app.yomu"
-version = "1.3.0"
+version = "1.4.0"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -39,7 +39,10 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
     // Lets the app ask Windows for real borderless full screen.
     implementation("net.java.dev.jna:jna:5.14.0")
+    // Draws the QR code a phone scans to join sync.
+    implementation("com.google.zxing:core:3.5.3")
 
+    testImplementation("junit:junit:4.13.2")
 }
 
 
@@ -48,7 +51,7 @@ compose.desktop {
         mainClass = "app.yomu.MainKt"
         nativeDistributions {
             packageName = "Yomu"
-            packageVersion = "1.3.0"
+            packageVersion = "1.4.0"
             description = "Yomu comic reader"
             // What the bundled Java runtime needs: windows and drawing, HTTPS, and the bits the libraries ask for.
             modules("java.desktop", "java.instrument", "java.logging", "java.management", "java.naming", "jdk.crypto.ec", "jdk.unsupported")
@@ -57,6 +60,16 @@ compose.desktop {
             }
         }
     }
+}
+
+/** The sync checks: gradlew test --tests app.yomu.SyncTest */
+tasks.test {
+    useJUnit()
+    testLogging { showStandardStreams = true }
+    // Always really run. A stored result from an earlier run would say "passed" without anything being tried,
+    // and the last sync test depends on settings (YOMU_SYNC_CODE and others) that Gradle does not know about.
+    outputs.cacheIf { false }
+    outputs.upToDateWhen { false }
 }
 
 /** Draws every screen with a made-up site and saves pictures of them: gradlew demoShots -Pout=folder */
@@ -74,6 +87,22 @@ tasks.register<JavaExec>("checkSites") {
     classpath = sourceSets["test"].runtimeClasspath
     mainClass.set("app.yomu.CheckSitesKt")
     args(providers.gradleProperty("sites").getOrElse(""))
+}
+
+/** Sync in the real app, off screen, with a second app as the other device: gradlew checkSync, or -Pout=folder for pictures. */
+tasks.register<JavaExec>("checkSync") {
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("app.yomu.CheckSyncKt")
+    args(providers.gradleProperty("out").getOrElse(""))
+}
+
+/** Reads the QR code out of a picture of the Show a code window: gradlew readQr -Pfile=picture.png */
+tasks.register<JavaExec>("readQr") {
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("app.yomu.ReadQrKt")
+    args(providers.gradleProperty("file").getOrElse(""))
 }
 
 /** Walks through the whole app against a real site, off screen: gradlew checkApp, or -Psite=nh for another site. */

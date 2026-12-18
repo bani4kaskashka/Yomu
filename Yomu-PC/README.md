@@ -8,7 +8,7 @@ It is the same app as the Android one, laid out for a mouse, a keyboard and a wi
 
 ## Install and run
 
-1. Download [Yomu-PC-windows.zip](https://github.com/bani4kaskashka/Yomu/releases/download/pc-v1.3/Yomu-PC-windows.zip). Other versions are on the [Releases page](https://github.com/bani4kaskashka/Yomu/releases).
+1. Download [Yomu-PC-windows.zip](https://github.com/bani4kaskashka/Yomu/releases/latest/download/Yomu-PC-windows.zip). It is in the same release as the Android app. Older versions are on the [Releases page](https://github.com/bani4kaskashka/Yomu/releases).
 2. Unzip it anywhere, for example on your Desktop.
 3. Open the `Yomu` folder and double-click `Yomu.exe`.
 
@@ -28,6 +28,33 @@ Needs Windows 10 or 11, 64-bit.
 - **Reader**: scroll down like a webtoon, or flip pages left to right or right to left.
 - **Library**: favourites and reading history. It remembers the page you stopped on.
 - **Full screen**: click the button at the bottom of the bar on the left, or press **F11** or **Alt+Enter**. Gallery pages and the reader have the same button at the top right. It is real full screen: no title bar, no borders, and the Windows taskbar is covered. Press **Esc**, F11 or the button again to leave.
+- **Sync**: keep favourites, history, saved tags and blocked tags the same on your phone and your computer. See "Sync with your other devices" below.
+
+## Sync with your other devices
+
+Yomu can keep your favourites, reading history, saved tags and blocked tags the same on all your devices, for example this computer and your phone with the Android app. Both need version 1.4 or newer.
+
+There is no account and no server. The devices talk to each other directly over your own Wi-Fi or home network, and only while Yomu is open on both. Nothing leaves your network.
+
+To connect a phone:
+
+1. On the computer open **Settings**, find **Sync** and click **Show a code**. A picture (a QR code) and a short code like `ABCD-EFGH` appear.
+2. The first time, Windows asks if Yomu may use the network. Click **Allow**. If you say no, the phone cannot reach the computer.
+3. On the phone open Yomu, go to **Settings**, then **Sync**, and tap **Scan a code** to scan the picture. Or tap **Enter a code** and type the short code.
+4. The window on the computer closes by itself and says which device joined. From now on the two stay the same.
+
+You can also do it the other way round: show the code on the phone and click **Enter a code** on the computer. Showing it on the computer usually works better.
+
+More devices join the same way, through any device that already syncs.
+
+Good to know:
+
+- Both devices must be on the same network, and Yomu must be open on both. Nothing syncs while the app is closed.
+- A code works once and for 5 minutes.
+- If you remove a favourite on one device, it is removed on the others too. When two devices changed the same thing, the newer change wins.
+- Reading direction, list or grid, window size and the like are not synced. Each device keeps its own.
+- **Sync now** asks the other devices right away. **Stop syncing** takes this computer out. Everything saved on it stays.
+- Guest Wi-Fi and some office networks do not let devices see each other. Sync does not work there.
 
 ## Reader keys
 
@@ -56,7 +83,7 @@ With the mouse: click the middle of the page to show the bars with the page slid
 
 ## Your data
 
-Everything stays on your computer. There are no accounts and no tracking.
+Everything stays on your computer, unless you turn on sync. Then it also goes to your own other devices, and nowhere else. There are no accounts and no tracking.
 
 - Favourites, history, tags and settings are in `%APPDATA%\Yomu`.
 - Pictures you looked at are kept for a while in a temporary cache in `%LOCALAPPDATA%\Yomu\cache` (at most 300 MB). You can empty it in Settings.
@@ -95,6 +122,15 @@ gradlew checkApp
 
 Both talk to the real sites, so they need internet. They print numbers only.
 
+To check sync, with pretend devices on this computer only:
+
+```
+gradlew test --tests app.yomu.SyncTest
+gradlew checkSync
+```
+
+The first tests the sync rules and the talking between devices. The second clicks through the Sync part of Settings with a second copy of the app as the other device. Neither uses the network outside this computer.
+
 ## Good to know
 
 - Yomu is not connected to any of these sites. If a site changes its pages, that part of the app can stop working until it is updated.
@@ -105,4 +141,4 @@ Both talk to the real sites, so they need internet. They print numbers only.
 
 ## How it is made
 
-Kotlin with Compose for Desktop. The site readers in `src/main/kotlin/app/yomu/data` are the same code as in the Android app.
+Kotlin with Compose for Desktop. The site readers and the sync code in `src/main/kotlin/app/yomu/data` are the same code as in the Android app.

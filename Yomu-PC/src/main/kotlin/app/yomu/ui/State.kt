@@ -45,6 +45,9 @@ import app.yomu.data.SearchSpec
 import app.yomu.data.Source
 import app.yomu.data.SourceException
 import app.yomu.data.Store
+import app.yomu.data.SyncEngine
+import app.yomu.data.SyncHost
+import app.yomu.data.SyncState
 import app.yomu.data.Tag
 import app.yomu.data.ThreeHentaiSource
 import app.yomu.data.XyzComicsSource
@@ -129,10 +132,20 @@ fun newImageLoader(cacheDir: File): ImageLoader = ImageLoader.Builder(PlatformCo
     .diskCache { DiskCache.Builder().directory(File(cacheDir, "images").toOkioPath()).maxSizeBytes(300L * 1024 * 1024).build() }
     .build()
 
+/**
+ * The one address sync listens on, when the YOMU_SYNC_BIND setting names one. It is for checks: with 127.0.0.1 the packaged app
+ * can be paired with a pretend device on the same computer without opening anything to the network.
+ * Normally there is none, and sync listens on every network the computer is on.
+ */
+private fun syncBind(): java.net.InetAddress? =
+    (System.getProperty("yomu.sync.bind") ?: System.getenv("YOMU_SYNC_BIND"))?.takeIf { it.isNotBlank() }?.let { runCatching { java.net.InetAddress.getByName(it) }.getOrNull() }
+
 class AppState(
     val store: Store = Store(),
     val sourceGroups: List<SourceGroup> = allSourceGroups(),
     val imageLoader: ImageLoader = newImageLoader(Paths.cache),
+    /** Makes the sync engine. Checks pass their own, so they stay on this computer and off the real port. */
+    syncEngine: (SyncHost) -> SyncEngine = { SyncEngine(it, bind = syncBind()) },
 ) {
     val sources: List<Source> = sourceGroups.flatMap { it.sources }
     fun source(id: String): Source = sources.firstOrNull { it.id == id } ?: sources.first()
@@ -148,6 +161,27 @@ class AppState(
      */
     var screenFirstKeys: ((KeyEvent) -> Boolean)? = null
     var fullscreen by mutableStateOf(false)
+
+    /** Keeps favourites, history and tags the same on the person's other devices, over their own network. */
+    val sync: SyncEngine = syncEngine(object : SyncHost {
+        override val deviceName: String
+            get() = System.getenv("COMPUTERNAME")?.takeIf { it.isNotBlank() }
+                ?: runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrNull()?.takeIf { it.isNotBlank() }
+                ?: "Computer"
+
+        override fun loadConfig(): String = store.syncConfig
+
+        override fun saveConfig(text: String) {
+            store.syncConfig = text
+        }
+
+        // On the UI thread and in one step, so a change the person makes at the same moment is not lost.
+        override suspend fun merge(remote: SyncState?): SyncState = withContext(Dispatchers.Main.immediate) { store.syncMerge(remote) }
+    })
+
+    init {
+        store.onChange = { sync.poke() }
+    }
 
     val home = BrowseModel(this, source(store.defaultSource), defaultSpec(source(store.defaultSource)))
 
@@ -264,6 +298,7 @@ class AppState(
 
     /** Call when the window closes. */
     fun shutdown() {
+        sync.foreground(false)
         stack.forEach { it.close() }
         home.close()
         store.saveHistory()

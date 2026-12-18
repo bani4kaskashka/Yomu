@@ -148,6 +148,8 @@ fun SettingsScreen(vm: AppState) {
                 }
             }
 
+            SyncSetting(vm)
+
             SettingTitle("Sites")
             Text(
                 "Turn off the ones you do not use to keep the site list short. You can also do this from the site list itself with Edit.",
@@ -179,8 +181,8 @@ fun SettingsScreen(vm: AppState) {
 
             HorizontalDivider(Modifier.padding(vertical = 20.dp))
             Text(
-                "Yomu reads galleries straight from the sites. Nothing is downloaded to this computer apart from the temporary image cache, " +
-                    "and your favourites, history and tags never leave it. There are no accounts and no tracking.",
+                "Yomu reads galleries straight from the sites. Nothing is downloaded to this computer apart from the temporary image cache. " +
+                    "Your favourites, history and tags stay on this computer, and go to your other devices only if you turn on sync. There are no accounts and no tracking.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -197,7 +199,7 @@ fun SettingsScreen(vm: AppState) {
 }
 
 @Composable
-private fun SettingTitle(text: String) {
+internal fun SettingTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
 }
 
