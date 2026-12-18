@@ -17,3 +17,6 @@ CLAUDE.md
 
 # The installable APK is published under GitHub Releases, not kept in the repo.
 Yomu.apk
+
+# Ready-to-run PC app for this computer. Builds are published under GitHub Releases.
+release/
