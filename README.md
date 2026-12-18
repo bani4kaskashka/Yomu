@@ -61,6 +61,7 @@ Western comics:
 - **Jump** to any page with the slider or the page thumbnails.
 - **Library**: favourites and reading history. It remembers the page you stopped on.
 - **Artist pages** on 8muses and Erofus: tap the artist name on a comic to see everything they made. Tap the heart there to keep the artist in your favourites.
+- **Sync**: keep favourites, history and tags the same on all your devices, over your own Wi-Fi. No account needed.
 - **Privacy**: an option to hide the app in the recent apps view.
 
 Not every site supports every filter. The app only shows the filters and sort choices that the site you picked really has. Some sites only have search, one tag at a time, and sorting.
@@ -81,11 +82,32 @@ Needs Android 8.0 or newer.
 - Tap a gallery to see its details, tags and pages. Tap **Read** to start.
 - In the reader, tap the middle of the screen to show the page slider and the reading direction menu. In page mode, tap the left or right side to turn the page.
 - **Library** tab: your favourites and history.
-- **Settings** tab: reading direction, preferred language, which sites to show, blocked tags and saved tags.
+- **Settings** tab: reading direction, preferred language, which sites to show, sync, blocked tags and saved tags.
+
+## Sync your devices
+
+Sync keeps your favourites, reading history, saved tags, blocked tags, hidden sites and preferred language the same on every device that runs Yomu 1.4 or newer. Remove something on one device and it is removed on the others too.
+
+To connect two devices:
+
+1. Put both on the same Wi-Fi and open Yomu on both.
+2. On one device go to **Settings**, then **Sync**, and tap **Show a code**.
+3. On the other device go to the same place. Tap **Scan a code** and point the camera at the picture, or tap **Enter a code** and type the 8 characters.
+
+That is all. From then on the devices find each other by themselves whenever Yomu is open on both and they are on the same Wi-Fi. To add a third device, show a code on any device that already syncs.
+
+Good to know about sync:
+
+- For now this is between Android devices. The Windows version gets sync next.
+- It only works while Yomu is open on both devices. Nothing happens in the background.
+- If connecting fails, try again. Phones on Wi-Fi sometimes miss the first try.
+- It works on your own network. Guest Wi-Fi and some public networks stop devices from seeing each other.
+- Scanning asks for the camera. Typing the code does not need it.
+- **Stop syncing** in Settings takes one device out. What is saved on it stays.
 
 ## Your data
 
-Everything stays on your phone. Favourites, history and tags are stored in the app only. There are no accounts and no tracking. Images are kept in a temporary cache that you can clear in Settings.
+Your favourites, history and tags are stored in the app on your device. If you turn on sync, they also go to your other devices, straight over your own Wi-Fi and encrypted. They never go to a server. There are no accounts and no tracking. Images are kept in a temporary cache that you can clear in Settings.
 
 ## Build it yourself
 
@@ -105,7 +127,11 @@ To check that the site readers still work, run:
 gradlew :app:testDebugUnitTest
 ```
 
-This talks to the real sites, so it needs internet.
+This talks to the real sites, so it needs internet. To check only sync, which needs no internet, run:
+
+```
+gradlew :app:testDebugUnitTest --tests "app.yomu.SyncTest"
+```
 
 ## Good to know
 

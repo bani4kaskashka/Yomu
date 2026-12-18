@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.yomu.ui.AppViewModel
 import app.yomu.ui.BrowseScreen
@@ -102,6 +103,11 @@ private fun AppRoot(vm: AppViewModel = viewModel()) {
 @Composable
 private fun Screens(vm: AppViewModel) {
     LaunchedEffect(Unit) { vm.start() }
+    // Sync runs only while the app is on screen.
+    LifecycleStartEffect(Unit) {
+        vm.sync.foreground(true)
+        onStopOrDispose { vm.sync.foreground(false) }
+    }
     val top = vm.stack.lastOrNull()
     BackHandler(enabled = top != null || vm.tab != 0) {
         if (top != null) vm.pop() else vm.tab = 0

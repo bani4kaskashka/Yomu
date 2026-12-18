@@ -1,6 +1,10 @@
 package app.yomu.ui
 
 import android.app.Application
+import android.content.Context
+import android.net.wifi.WifiManager
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +42,9 @@ import app.yomu.data.SearchSpec
 import app.yomu.data.Source
 import app.yomu.data.SourceException
 import app.yomu.data.Store
+import app.yomu.data.SyncEngine
+import app.yomu.data.SyncHost
+import app.yomu.data.SyncState
 import app.yomu.data.Tag
 import app.yomu.data.ThreeHentaiSource
 import app.yomu.data.XyzComicsSource
@@ -83,6 +90,37 @@ class SourceGroup(val title: String, val sources: List<Source>)
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val store = Store(app)
+
+    /** Keeps favourites, history and tags the same on the person's other devices, over their own Wi-Fi. */
+    val sync = SyncEngine(object : SyncHost {
+        // Lets other devices on the Wi-Fi reach this one while sync is listening. Without it many phones drop those packets.
+        // A lock that keeps the Wi-Fi radio fully awake was tried as well and measured on a real phone: it changed nothing
+        // (about one connection in five to the phone still failed), so it is not used. The engine retries instead.
+        private val wifiLock = runCatching {
+            (app.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager).createMulticastLock("yomu-sync").apply { setReferenceCounted(false) }
+        }.getOrNull()
+
+        override val deviceName: String
+            get() = runCatching { Settings.Global.getString(app.contentResolver, Settings.Global.DEVICE_NAME) }.getOrNull()
+                ?.takeIf { it.isNotBlank() } ?: Build.MODEL.orEmpty().ifBlank { "Phone" }
+
+        override fun loadConfig(): String = store.syncConfig
+
+        override fun saveConfig(text: String) {
+            store.syncConfig = text
+        }
+
+        override suspend fun merge(remote: SyncState?): SyncState = withContext(Dispatchers.Main.immediate) { store.syncMerge(remote) }
+
+        override fun listening(on: Boolean) {
+            runCatching { if (on) wifiLock?.acquire() else if (wifiLock?.isHeld == true) wifiLock.release() }
+        }
+    })
+
+    init {
+        store.onChange = { sync.poke() }
+    }
+
     /**
      * Every site the app can read, in the order and groups the site picker shows them.
      * Adding or removing a site is one entry here; the picker and settings follow.
@@ -158,6 +196,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         stack.forEach { it.close() }
         home.close()
         store.saveHistory()
+        sync.foreground(false)
     }
 }
 

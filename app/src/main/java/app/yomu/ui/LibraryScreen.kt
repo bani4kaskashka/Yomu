@@ -136,6 +136,8 @@ fun SettingsScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
         }
 
+        SyncSetting(vm)
+
         SettingTitle("Privacy")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -157,8 +159,8 @@ fun SettingsScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
 
         HorizontalDivider(Modifier.padding(vertical = 20.dp))
         Text(
-            "Yomu reads galleries straight from E-Hentai, nhentai and 8muses. Nothing is downloaded to your phone apart from a temporary image cache, " +
-                "and your favourites, history and tags never leave the device.",
+            "Yomu reads galleries straight from the sites. Nothing is downloaded to your phone apart from a temporary image cache. " +
+                "Your favourites, history and tags stay on this device, and go to your other devices only if you turn on sync.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -167,7 +169,7 @@ fun SettingsScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SettingTitle(text: String) {
+internal fun SettingTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
 }
 
